@@ -9,7 +9,7 @@
             <field name="partner_id" position="after">
                 <field name="responsible_id" options="{'no_create': True}"/>
                 <field name="responsible_manual"
-                       attrs="{'invisible': [('responsible_id', '=', False)]}"/>
+                       invisible="not responsible_id"/>
             </field>
         </field>
     </record>

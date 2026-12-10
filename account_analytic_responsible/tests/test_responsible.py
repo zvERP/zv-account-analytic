@@ -93,10 +93,10 @@ class TestResponsible(TransactionCase):
             [("analytic_responsible_id", "=", self.user_b.id)]
         )
         self.assertIn(line, lines)
-        groups = self.env["account.analytic.line"].read_group(
+        groups = self.env["account.analytic.line"]._read_group(
             [("account_id", "=", self.account.id)],
-            ["amount:sum"],
-            ["analytic_responsible_id"],
+            ['analytic_responsible_id'],
+            ['amount:sum'],
         )
         self.assertEqual(groups[0]["analytic_responsible_id"][0], self.user_b.id)
         self.assertEqual(groups[0]["amount"], 100.0)

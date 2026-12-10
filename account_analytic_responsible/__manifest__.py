@@ -1,6 +1,6 @@
 {
     "name": "Analytic Account Responsible",
-    "version": "16.0.1.0.0",
+    "version": "18.0.1.0.0",
     "category": "Accounting/Accounting",
     "summary": "Responsible person per analytic account and grouping by responsible",
     "website": "https://www.zverp.com",
