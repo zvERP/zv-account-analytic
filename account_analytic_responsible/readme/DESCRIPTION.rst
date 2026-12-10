@@ -16,3 +16,8 @@ filtered by person in the analytic reporting (list, pivot and graph views).
 
 The module does not depend on Project or Sales: each automated action is only
 created when its model is installed, also when that module is installed later.
+
+Since Odoo 17 a sale order has no analytic account of its own: the analytic
+account is set on each order line, in its analytic distribution. The automated
+action of the confirmed sale order therefore fills the responsible of the
+analytic accounts used by the lines of the order.

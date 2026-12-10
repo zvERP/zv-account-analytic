@@ -4,8 +4,8 @@ Clearing the responsible by hand also unchecks it.
 
 To see the invoiced amount per responsible:
 
-#. Go to *Invoicing > Accounting > Management > Analytic Items* (requires the
-   accounting features to be shown).
+#. Go to *Invoicing > Accounting > Analytic Items* (requires the accounting
+   features to be shown).
 #. Switch to the pivot view.
 #. Group the rows by *Account Responsible*, filter the customer invoices of
    the year and use the *Amount* measure.

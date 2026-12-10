@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
@@ -6,6 +7,7 @@ from odoo.addons.account_analytic_responsible.hooks import (
     AUTOMATIONS,
     MODULE,
     _ensure_automations,
+    _prepare_automation_values,
 )
 
 XMLID_PROJECT = "%s.automation_from_project" % MODULE
@@ -24,6 +26,14 @@ class TestResponsible(TransactionCase):
         users = cls.env["res.users"].with_context(no_reset_password=True)
         cls.user_a = users.create({"name": "Responsible A", "login": "aar_user_a"})
         cls.user_b = users.create({"name": "Responsible B", "login": "aar_user_b"})
+
+    def tearDown(self):
+        # Enabling an automation makes `base.automation` patch the methods of
+        # the models it watches. Remove those patches, as `base.automation`'s
+        # own tests do, so that the test framework does not report them as
+        # unexpected model attributes on the following tests.
+        self.env["base.automation"]._unregister_hook()
+        super().tearDown()
 
     def _module_automations(self):
         imd = self.env["ir.model.data"].search(
@@ -58,7 +68,7 @@ class TestResponsible(TransactionCase):
             [
                 ("mail_message_id.model", "=", "account.analytic.account"),
                 ("mail_message_id.res_id", "=", self.account.id),
-                ("field.name", "=", "responsible_id"),
+                ("field_id.name", "=", "responsible_id"),
             ]
         )
         self.assertEqual(tracking.new_value_integer, self.user_a.id)
@@ -93,13 +103,16 @@ class TestResponsible(TransactionCase):
             [("analytic_responsible_id", "=", self.user_b.id)]
         )
         self.assertIn(line, lines)
+        # _read_group returns tuples since 17.0
         groups = self.env["account.analytic.line"]._read_group(
             [("account_id", "=", self.account.id)],
-            ['analytic_responsible_id'],
-            ['amount:sum'],
+            ["analytic_responsible_id"],
+            ["amount:sum"],
         )
-        self.assertEqual(groups[0]["analytic_responsible_id"][0], self.user_b.id)
-        self.assertEqual(groups[0]["amount"], 100.0)
+        self.assertEqual(len(groups), 1)
+        responsible, amount = groups[0]
+        self.assertEqual(responsible, self.user_b)
+        self.assertEqual(amount, 100.0)
 
     # 5
     def test_no_automation_without_model(self):
@@ -120,6 +133,11 @@ class TestResponsible(TransactionCase):
         self.assertFalse(automation.active)
         self.assertEqual(automation.model_id.model, "project.project")
         self.assertEqual(automation.trigger, "on_create_or_write")
+        self.assertEqual(
+            sorted(automation.trigger_field_ids.mapped("name")),
+            ["account_id", "user_id"],
+        )
+        self.assertEqual(self._code_action(automation).state, "code")
 
     def test_automation_sale_exists_inactive(self):
         if "sale.order" not in self.env:
@@ -128,6 +146,43 @@ class TestResponsible(TransactionCase):
         self.assertFalse(automation.active)
         self.assertEqual(automation.model_id.model, "sale.order")
         self.assertEqual(automation.trigger, "on_write")
+        self.assertEqual(automation.trigger_field_ids.mapped("name"), ["state"])
+        self.assertEqual(self._code_action(automation).state, "code")
+
+    def _code_action(self, automation):
+        """Since 17.0 the code of an automation lives on a server action."""
+        self.assertEqual(len(automation.action_server_ids), 1)
+        action = automation.action_server_ids
+        self.assertEqual(action.model_id, automation.model_id)
+        self.assertEqual(action.usage, "base_automation")
+        return action
+
+    def test_prepare_automation_values(self):
+        """The automation is created inactive and runs a "code" server action."""
+        definition = {
+            "xml_name": "automation_test",
+            "model": "account.analytic.account",
+            "name": "Test automation",
+            "trigger": "on_create_or_write",
+            "trigger_fields": ["partner_id"],
+            "code": "for account in records:\n    account.name = account.name\n",
+        }
+        model = self.env["ir.model"]._get("account.analytic.account")
+        values = _prepare_automation_values(self.env, definition, model)
+        self.assertFalse(values["active"])
+        self.assertEqual(values["name"], definition["name"])
+        self.assertEqual(values["model_id"], model.id)
+        self.assertEqual(values["trigger"], "on_create_or_write")
+        partner_field = self.env["ir.model.fields"]._get(
+            "account.analytic.account", "partner_id"
+        )
+        self.assertEqual(values["trigger_field_ids"], [Command.set(partner_field.ids)])
+        (command, _action_id, action_values), = values["action_server_ids"]
+        self.assertEqual(command, Command.CREATE)
+        self.assertEqual(action_values["model_id"], model.id)
+        self.assertEqual(action_values["usage"], "base_automation")
+        self.assertEqual(action_values["state"], "code")
+        self.assertEqual(action_values["code"], definition["code"])
 
     # 7
     def test_ensure_automations_idempotent(self):
@@ -154,7 +209,7 @@ class TestResponsible(TransactionCase):
         project = self.env["project.project"].create(
             {
                 "name": "Project",
-                "analytic_account_id": self.account.id,
+                "account_id": self.account.id,
                 "user_id": self.user_a.id,
             }
         )
@@ -182,7 +237,7 @@ class TestResponsible(TransactionCase):
         self.env["project.project"].create(
             {
                 "name": "Project",
-                "analytic_account_id": self.account.id,
+                "account_id": self.account.id,
                 "user_id": self.user_a.id,
             }
         )
@@ -194,12 +249,22 @@ class TestResponsible(TransactionCase):
             {"name": "Service", "type": "service", "list_price": 100.0}
         )
         partner = self.env["res.partner"].create({"name": "Customer"})
+        # Since 17.0 the order has no analytic account: it is set on its lines
         return self.env["sale.order"].create(
             {
                 "partner_id": partner.id,
                 "user_id": user.id,
-                "analytic_account_id": account.id,
-                "order_line": [(0, 0, {"product_id": product.id, "product_uom_qty": 1})],
+                "order_line": [
+                    (
+                        0,
+                        0,
+                        {
+                            "product_id": product.id,
+                            "product_uom_qty": 1,
+                            "analytic_distribution": {str(account.id): 100},
+                        },
+                    )
+                ],
             }
         )
 
