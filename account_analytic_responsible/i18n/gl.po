@@ -1,0 +1,84 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: account_analytic_responsible\n"
+"Report-Msgid-Bugs-To: \n"
+"Language-Team: Galician\n"
+"Language: gl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: account_analytic_responsible
+#: model:ir.model.fields,field_description:account_analytic_responsible.field_account_analytic_line__analytic_responsible_id
+#: model_terms:ir.ui.view,arch_db:account_analytic_responsible.view_account_analytic_line_filter
+msgid "Account Responsible"
+msgstr "Responsable da conta"
+
+#. module: account_analytic_responsible
+#: model:ir.model,name:account_analytic_responsible.model_account_analytic_account
+msgid "Analytic Account"
+msgstr "Conta analítica"
+
+#. module: account_analytic_responsible
+#: model:ir.model,name:account_analytic_responsible.model_account_analytic_line
+msgid "Analytic Line"
+msgstr "Liña analítica"
+
+#. module: account_analytic_responsible
+#: model:ir.actions.server,name:account_analytic_responsible.automation_from_project_ir_actions_server
+msgid "Analytic account responsible: copy project manager"
+msgstr "Responsable da conta analítica: copiar responsable do proxecto"
+
+#. module: account_analytic_responsible
+#: model:ir.actions.server,name:account_analytic_responsible.automation_from_sale_order_ir_actions_server
+msgid "Analytic account responsible: copy salesperson of confirmed order"
+msgstr "Responsable da conta analítica: copiar comercial do pedido confirmado"
+
+#. module: account_analytic_responsible
+#: model:ir.model.fields,help:account_analytic_responsible.field_account_analytic_account__responsible_manual
+msgid ""
+"Checked automatically when the responsible is changed by hand. While it is "
+"checked, the automated actions of this module do not change the responsible."
+" Uncheck it to give control back to them."
+msgstr ""
+"Márcase soa cando se cambia o responsable a man. Mentres estea marcada, as "
+"accións automáticas deste módulo non cambian o responsable. Desmárquea para "
+"devolverlles o control."
+
+#. module: account_analytic_responsible
+#: model_terms:ir.ui.view,arch_db:account_analytic_responsible.view_account_analytic_line_filter
+msgid "From My Analytic Accounts"
+msgstr "Das miñas contas analíticas"
+
+#. module: account_analytic_responsible
+#: model_terms:ir.ui.view,arch_db:account_analytic_responsible.view_account_analytic_account_search
+msgid "My Analytic Accounts"
+msgstr "As miñas contas analíticas"
+
+#. module: account_analytic_responsible
+#: model:ir.model.fields,help:account_analytic_responsible.field_account_analytic_account__responsible_id
+#: model:ir.model.fields,help:account_analytic_responsible.field_account_analytic_line__analytic_responsible_id
+msgid ""
+"Person responsible for this analytic account. It is copied to its analytic "
+"items so that they can be grouped by responsible."
+msgstr ""
+"Persoa responsable desta conta analítica. Cópiase nos seus apuntes "
+"analíticos para poder agrupalos por responsable."
+
+#. module: account_analytic_responsible
+#: model:ir.model.fields,field_description:account_analytic_responsible.field_account_analytic_account__responsible_id
+#: model_terms:ir.ui.view,arch_db:account_analytic_responsible.view_account_analytic_account_search
+msgid "Responsible"
+msgstr "Responsable"
+
+#. module: account_analytic_responsible
+#: model:ir.model.fields,field_description:account_analytic_responsible.field_account_analytic_account__responsible_manual
+msgid "Set Manually"
+msgstr "Fixado a man"
+
+#. module: account_analytic_responsible
+#: model_terms:ir.ui.view,arch_db:account_analytic_responsible.view_account_analytic_account_search
+msgid "Without Responsible"
+msgstr "Sen responsable"
